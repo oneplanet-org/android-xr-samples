@@ -8,10 +8,10 @@ Sample projects and technical verification code for Android XR articles by OnePl
 ## Projects / 対象スタック
 
 ### Native Android (Kotlin / Jetpack Compose)
-- `native-android/` — Coming soon...
+- `native-android/`
 
 ### Unity
-- `unity/` — Coming soon...
+- `unity/`
 
 ### WebXR
-- `webxr/` — Coming soon...
+- `webxr/`

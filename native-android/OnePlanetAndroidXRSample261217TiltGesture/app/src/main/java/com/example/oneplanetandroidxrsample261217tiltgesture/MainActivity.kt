@@ -369,7 +369,7 @@ fun HeadDebugContent(
                 debug.rollLog.forEach { Text(it, fontFamily = mono, fontSize = 16.sp) }
 
                 // ----- モデル -----
-                Text("モデル（Duck.glb）の向き", fontSize = 24.sp)
+                Text("モデル（Fox.glb）の向き", fontSize = 24.sp)
                 Text(
                     "Tilt.UP→pitch %+.0f / Tilt.DOWN→pitch %+.0f".format(
                         MODEL_PITCH_WHEN_UP, MODEL_PITCH_WHEN_DOWN,

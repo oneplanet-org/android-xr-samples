@@ -23,7 +23,7 @@ import kotlin.math.sqrt
 
 private const val TAG = "HeadModel"
 
-/** assets/models/Duck.glb に置いたモデル（3日目の記事と同じ）。 */
+/** assets/models/Fox.glb */
 private const val MODEL_ASSET = "models/Fox.glb"
 private const val MODEL_SCALE = 0.005f
 
@@ -39,7 +39,7 @@ private const val PLACE_DOWN_M = 0.2f
  * - ロールのイベント（RollLeft / RollRight）: 発火のたびに yaw が積み重なる。
  *   正の yaw は左回り（真上から見て反時計回り）。
  *
- * Duck.glb の向きによっては、見た目の上下左右が逆になる。逆なら符号を入れ替える。
+ * Fox.glb の向きによっては、見た目の上下左右が逆になる。逆なら符号を入れ替える。
  */
 const val MODEL_PITCH_WHEN_UP = 0f
 const val MODEL_PITCH_WHEN_DOWN = 25f
@@ -71,7 +71,7 @@ private fun frontPosition(session: Session): Vector3 {
 }
 
 /**
- * Duck.glb を頭の正面に1度だけ配置し（頭には追従しない）、
+ * Fox.glb を頭の正面に1度だけ配置し（頭には追従しない）、
  * debug.modelPitchDeg / debug.modelYawDeg に向かってなめらかに向きを変える。
  * 前提: Full Space（isContent3dEnabled）で、トラッキングの準備ができていること。
  */

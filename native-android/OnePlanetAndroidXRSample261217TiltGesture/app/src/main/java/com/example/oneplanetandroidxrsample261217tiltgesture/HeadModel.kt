@@ -1,153 +1,151 @@
 package com.example.oneplanetandroidxrsample261217tiltgesture
 
-import android.content.pm.PackageManager
 import android.util.Log
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.xr.arcore.ArDevice
-import androidx.xr.runtime.Config
-import androidx.xr.runtime.DeviceTrackingMode
 import androidx.xr.runtime.Session
-import androidx.xr.runtime.SessionConfigureSuccess
+import androidx.xr.runtime.math.Pose
+import androidx.xr.runtime.math.Quaternion
+import androidx.xr.runtime.math.Vector3
+import androidx.xr.scenecore.GltfModel
+import androidx.xr.scenecore.GltfModelEntity
+import androidx.xr.scenecore.scene
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.asin
+import java.nio.file.Paths
+import kotlin.math.sqrt
 
-private const val HEAD_TRACKING_PERMISSION = "android.permission.HEAD_TRACKING"
-private const val TAG = "HeadGestures"
-private const val ROLL_POLL_MS = 33L
+private const val TAG = "HeadModel"
+
+/** assets/models/Duck.glb に置いたモデル（3日目の記事と同じ）。 */
+private const val MODEL_ASSET = "models/Fox.glb"
+private const val MODEL_SCALE = 0.005f
+
+/** 頭の正面から何m先に置くか、頭の高さからどれだけ下げるか（m）。 */
+private const val PLACE_DISTANCE_M = 1.0f
+private const val PLACE_DOWN_M = 0.2f
 
 /**
- * 自前計算の「左右の傾き（ロール）」イベント。
- * TiltGesture（公式API）は上下の傾きだけを扱うため、左右はこちらで計算する。
+ * 操作とモデルの向きの対応（ここを変えれば割り当てを変えられる）。
+ *
+ * - TiltGesture の状態（Tilt.UP / Tilt.DOWN）: 現在の状態に応じて pitch が決まる（絶対値）。
+ *   モデルの前方向を -Z と想定し、正の pitch は鼻先が上がる。
+ * - ロールのイベント（RollLeft / RollRight）: 発火のたびに yaw が積み重なる。
+ *   正の yaw は左回り（真上から見て反時計回り）。
+ *
+ * Duck.glb の向きによっては、見た目の上下左右が逆になる。逆なら符号を入れ替える。
  */
-enum class RollGesture {
-    /** 首を左に傾けた（右側が上がる向き） */
-    RollLeft,
+const val MODEL_PITCH_WHEN_UP = 0f
+const val MODEL_PITCH_WHEN_DOWN = 25f
+const val MODEL_YAW_STEP = 45f
 
-    /** 首を右に傾けた */
-    RollRight,
+/** モデルの初期の向きを合わせる（必要なら 180f などにする）。 */
+private const val MODEL_BASE_YAW = 0f
 
-    /** 傾けた状態から、水平付近（rollResetDeg 以下）に戻った */
-    RollCenter,
+/** 現在の頭の位置から、水平方向の正面 PLACE_DISTANCE_M 先の位置（activitySpace 基準）を返す。 */
+private fun frontPosition(session: Session): Vector3 {
+    val device = ArDevice.getInstance(session).state.value.devicePose
+    val q = device.rotation
+    val t = device.translation
+
+    // 前方向 = rotation * (0, 0, -1)。上下の向きに左右されないよう、水平成分だけを使う。
+    val fx = -2f * (q.x * q.z + q.w * q.y)
+    val fz = -(1f - 2f * (q.x * q.x + q.y * q.y))
+    val len = sqrt(fx * fx + fz * fz)
+    val dx = if (len > 1e-3f) fx / len else 0f
+    val dz = if (len > 1e-3f) fz / len else -1f
+
+    val inPerception = Pose(
+        Vector3(t.x + dx * PLACE_DISTANCE_M, t.y - PLACE_DOWN_M, t.z + dz * PLACE_DISTANCE_M),
+        q,
+    )
+    return session.scene.perceptionSpace
+        .transformPoseTo(inPerception, session.scene.activitySpace)
+        .translation
 }
 
 /**
- * デバイスの「右方向ベクトル」（ローカルの +X をクォータニオンで回したもの）の
- * 上方向（Y）成分から、左右の傾き（ロール）を度で返す。
- * 正の値 = 右側が上がっている = 首を左に傾けている。
+ * Duck.glb を頭の正面に1度だけ配置し（頭には追従しない）、
+ * debug.modelPitchDeg / debug.modelYawDeg に向かってなめらかに向きを変える。
+ * 前提: Full Space（isContent3dEnabled）で、トラッキングの準備ができていること。
  */
-fun rollDegrees(x: Float, y: Float, z: Float, w: Float): Float {
-    val rightY = (2f * (x * y + w * z)).coerceIn(-1f, 1f)
-    return (asin(rightY) * 180.0 / PI).toFloat()
-}
+@Composable
+fun HeadControlledModel(session: Session, debug: HeadDebugState) {
+    var entity by remember(session) { mutableStateOf<GltfModelEntity?>(null) }
+    var position by remember(session) { mutableStateOf<Vector3?>(null) }
 
-/**
- * デバイスの「前方向ベクトル」（ローカルの -Z を回したもの）の Y 成分から、
- * 上下の向き（ピッチ）を度で返す。正の値 = 上を向いている。
- * ※ TiltGesture の出力ではなく、参考用の自前計算。
- */
-fun pitchDegrees(x: Float, y: Float, z: Float, w: Float): Float {
-    val forwardY = (2f * (w * x - y * z)).coerceIn(-1f, 1f)
-    return (asin(forwardY) * 180.0 / PI).toFloat()
-}
-
-/**
- * ロールの Flow。rollFireDeg を超えたら1回発火し、rollResetDeg 以下に戻るまで再発火しない。
- * 前提: DeviceTrackingMode.SPATIAL で configure 済みで、HEAD_TRACKING 権限が許可されていること。
- */
-fun rollGestures(
-    session: Session,
-    rollFireDeg: Float,
-    rollResetDeg: Float,
-): Flow<RollGesture> = flow {
-    val arDevice = ArDevice.getInstance(session)
-    var armed = true
-    while (true) {
+    // 1. モデルの読み込み（配置が決まるまでは非表示）
+    LaunchedEffect(session) {
         try {
-            val q = arDevice.state.value.devicePose.rotation
-            val roll = rollDegrees(q.x, q.y, q.z, q.w)
-            if (armed && abs(roll) >= rollFireDeg) {
-                emit(if (roll > 0f) RollGesture.RollLeft else RollGesture.RollRight)
-                armed = false
-            } else if (!armed && abs(roll) <= rollResetDeg) {
-                armed = true
-                emit(RollGesture.RollCenter)
+            val model = GltfModel.create(session, Paths.get(MODEL_ASSET))
+            val e = GltfModelEntity.create(
+                session = session,
+                model = model,
+                pose = Pose(Vector3(0f, 0f, 0f)),
+                parent = session.scene.activitySpace,
+            )
+            e.setScale(MODEL_SCALE)
+            e.setEnabled(false)
+            entity = e
+            debug.modelStatus = "loaded"
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            debug.modelStatus = "load failed: ${e.message}"
+            Log.e(TAG, "load failed", e)
+        }
+    }
+
+    // 2. 頭の正面に配置する（読み込み直後と、Recenter ボタンを押したとき）
+    LaunchedEffect(entity, debug.recenterCount) {
+        val e = entity ?: return@LaunchedEffect
+        try {
+            position = frontPosition(session)
+            e.setEnabled(true)
+            debug.modelStatus = "placed"
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            debug.modelStatus = "place failed: ${ex.message}"
+            Log.e(TAG, "place failed", ex)
+        }
+    }
+
+    // 3. 目標の向きへ、なめらかに近づける
+    LaunchedEffect(entity, position) {
+        val e = entity ?: return@LaunchedEffect
+        val pos = position ?: return@LaunchedEffect
+        try {
+            var current = Quaternion.fromEulerAngles(
+                debug.modelPitchDeg, debug.modelYawDeg + MODEL_BASE_YAW, 0f,
+            )
+            while (true) {
+                val target = Quaternion.fromEulerAngles(
+                    debug.modelPitchDeg, debug.modelYawDeg + MODEL_BASE_YAW, 0f,
+                )
+                current = Quaternion.slerp(current, target, 0.15f)
+                e.setPose(Pose(pos, current))
+                delay(16)
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e(TAG, "roll update failed", e)
-        }
-        delay(ROLL_POLL_MS)
-    }
-}
-
-/**
- * HEAD_TRACKING 権限の確認・要求と、DeviceTrackingMode.SPATIAL の設定を行い、
- * 準備ができたら true を返す。
- */
-@Composable
-fun rememberHeadTrackingReady(session: Session?): Boolean {
-    val context = LocalContext.current
-
-    var hasPermission by remember {
-        mutableStateOf(
-            context.checkSelfPermission(HEAD_TRACKING_PERMISSION) ==
-                    PackageManager.PERMISSION_GRANTED
-        )
-    }
-    val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted -> hasPermission = granted }
-
-    LaunchedEffect(Unit) {
-        if (!hasPermission) launcher.launch(HEAD_TRACKING_PERMISSION)
-    }
-
-    var ready by remember(session) { mutableStateOf(false) }
-    LaunchedEffect(session, hasPermission) {
-        if (session == null || !hasPermission) return@LaunchedEffect
-        try {
-            val config = Config.Builder(session.config)
-                .setDeviceTracking(DeviceTrackingMode.SPATIAL)
-                .build()
-            ready = session.configure(config) is SessionConfigureSuccess
-            if (!ready) Log.e(TAG, "configure did not succeed")
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            ready = false
-            Log.e(TAG, "configure threw", e)
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            debug.modelStatus = "update failed: ${ex.message}"
+            Log.e(TAG, "update failed", ex)
         }
     }
-    return ready
-}
 
-/** ready になったら rollGestures を collect し、発火ごとに onGesture を呼ぶ。 */
-@Composable
-fun RollGestureEffect(
-    session: Session?,
-    ready: Boolean,
-    rollFireDeg: Float,
-    rollResetDeg: Float,
-    onGesture: (RollGesture) -> Unit,
-) {
-    val currentOnGesture by rememberUpdatedState(onGesture)
-    LaunchedEffect(session, ready, rollFireDeg, rollResetDeg) {
-        if (session == null || !ready) return@LaunchedEffect
-        rollGestures(session, rollFireDeg, rollResetDeg).collect { currentOnGesture(it) }
+    DisposableEffect(entity) {
+        val e = entity
+        onDispose {
+            e?.setEnabled(false)
+            e?.parent = null
+        }
     }
 }

@@ -87,44 +87,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-/*
- * ■ 元サンプルからの主な修正点
- *   A. 元コードが参照していた DepthVisualizer / DepthFrameUiState / DepthVisMode が無く、ビルドできなかった。
- *      この1ファイルに実装した(深度のカラーマップ・グレースケール・信頼度マップの3種類で可視化)。
- *   B. 深度バッファの読み出しを duplicate() 経由にした。
- *      元は state のバッファを直接 get していたため、position/limit を共有して他の読み出しと干渉しうる。
- *      バッファを FloatArray / ByteArray にコピーしてから処理する。
- *   C. 画像の生成を Dispatchers.Default に移し、約10Hzに間引いた。
- *      配列は再利用して、毎フレームの割り当てを減らした。
- *      (元は observeFrames の中身が不明で、毎フレームの重い処理がメインスレッドで動く構造になりやすかった)
- *   D. 無効な画素(RAW で深度が無い画素、NaN や 0 以下)を「データなし」として扱い、色を分けた。
- *      RAW_ONLY は全画素に深度が入るとは限らない(公式)。
- *   E. 信頼度のしきい値を画面で選べるようにし、しきい値未満の画素を暗い灰色にした。
- *      信頼度は 0〜255 の符号なし値のため、Byte を 0xFF で masked する。
- *   F. 深度の推定モード(SMOOTH_ONLY / RAW_ONLY)を画面で切り替えられるようにした。
- *   G. 可視化の凡例(近い〜遠い)、画像中央の十字、深度の最小・最大・有効画素率を表示した。
- *   H. 使われていない readCurrentDepth、visMode の引数、Context の import など、デッドコードを削除した。
- *   I. 権限の要求を Compose の launcher に統一し、androidx.xr.runtime.manifest の定数を使った。
- *      拒否後に再要求できるボタンを付けた。
- *   J. CancellationException を握りつぶさないようにした。session.configure の失敗を画面に出す。
- *   K. 数値の整形に Locale.US を指定した。
- *   L. 状態を DepthSettings / DepthFrameUiState にまとめ、引数の数を減らした。
- *   M. 元の DepthVisualizer(別ファイル)は、この1ファイルに取り込んだ。直した点:
- *      - Bitmap を使い回して、別スレッドで setPixels していた。描画中の Bitmap を書き換えると、
- *        画面が乱れ、更新も通知されない。毎回、新しい Bitmap を作る(約12.5fps なので負荷は小さい)。
- *      - release() で、まだ画面が使っている Bitmap を recycle していた。
- *        「recycled bitmap を描画しようとした」例外で落ちる原因になるため、recycle をやめた。
- *      - 画素ごとに Triple を生成していた(1フレームで数十万個)。色の計算を、Triple なしにした。
- *      - 画素配列を毎フレーム確保していた。再利用する。
- *      - SMOOTH しか読めなかった。RAW_ONLY のときは RAW を読む。
- *      - 無効画素を透明にしていたため、背景色によって見え方が変わった。暗い灰色で塗る。
- *      - 同時に呼ばれたときの排他が無かった。@Synchronized にした。
- *
- * ■ 権限について
- *   深度推定(DepthEstimationMode が DISABLED 以外)には SCENE_UNDERSTANDING_FINE が必要(公式)。
- *   平面や画像のトラッキングで使う COARSE とは別の権限なので、Manifest にも FINE を宣言する。
- */
-
 private const val TAG = "DEPTH"
 
 // 可視化する深度の範囲(m)。この範囲を、近い(赤)〜遠い(青)に割り当てる。

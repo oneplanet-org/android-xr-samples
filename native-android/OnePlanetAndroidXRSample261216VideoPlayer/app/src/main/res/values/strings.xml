@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">OnePlanetAndroidXRSample261216VideoPlayer</string>
+    <string name="hello_android_xr">Hello Android XR.</string>
+    <string name="switch_to_home_space">Switch to Home Space</string>
+    <string name="switch_to_full_space">Switch to Full Space</string>
+    <string name="video_player_title">Android XR 動画プレイヤー</string>
+    <string name="switch_to_full_space_guide">動画は Full Space で再生されます。右のボタンで Full Space に切り替えてください。</string>
+    <string name="video_normal">通常の動画</string>
+    <string name="video_stereoscopic">ステレオスコピック動画</string>
+    <string name="video_spatial">空間ビデオ</string>
+    <string name="play">再生</string>
+    <string name="pause">一時停止</string>
+    <string name="mute">ミュート</string>
+    <string name="unmute">ミュート解除</string>
+    <string name="volume">音量</string>
+    <string name="playback_error">再生エラー: %1$s</string>
+</resources>

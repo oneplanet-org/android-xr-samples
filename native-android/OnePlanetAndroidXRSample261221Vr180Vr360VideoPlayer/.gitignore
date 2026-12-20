@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Sample videos (downloaded manually per README)
+app/src/main/res/raw/vr180_sbs.mp4
+app/src/main/res/raw/vr360_mono.webm

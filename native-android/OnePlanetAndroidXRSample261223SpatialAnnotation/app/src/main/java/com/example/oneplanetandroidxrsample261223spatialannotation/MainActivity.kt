@@ -672,6 +672,10 @@ class MainActivity : ComponentActivity() {
 
         smoothedPanelPoses.clear()
 
+        session?.let {
+            SpatialAnnotation.stopTrackingAllAnnotations(it)
+        }
+
         imageAnalysis?.clearAnalyzer()
 
         cameraExecutor.shutdown()

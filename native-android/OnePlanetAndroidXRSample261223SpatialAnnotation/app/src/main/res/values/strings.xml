@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">OnePlanetAndroidXRSample261223SpatialAnnotation</string>
+    <string name="initializing">初期化中...</string>
+    <string name="permission_required">カメラとシーン認識の権限が必要です。</string>
+    <string name="capture_button">アノテーションを取得</string>
+    <string name="waiting_for_camera">カメラ画像を待っています...</string>
+    <string name="creating_session">XRセッションを作成しています...</string>
+    <string name="session_failed">セッションの作成に失敗しました: %1$s</string>
+    <string name="configuration_failed">設定に失敗しました: %1$s</string>
+    <string name="camera_previewing">カメラ映像を表示しています</string>
+    <string name="camera_failed">カメラの処理に失敗しました: %1$s</string>
+    <string name="annotation_started">アノテーションの追跡を開始しました: %1$s</string>
+    <string name="annotation_failed">アノテーションの追跡に失敗しました: %1$s</string>
+    <string name="annotation_status">アノテーション %1$s：追跡状態 %2$s</string>
+    <string name="annotation_label">%1$s</string>
+</resources>

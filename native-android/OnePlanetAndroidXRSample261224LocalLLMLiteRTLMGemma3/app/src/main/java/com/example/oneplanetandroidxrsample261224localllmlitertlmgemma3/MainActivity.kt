@@ -497,7 +497,7 @@ class MainActivity : ComponentActivity() {
         conversation?.cancelProcess()
         conversation?.close()
         conversation = null
-
+        engine?.close()
         super.onDestroy()
     }
 }

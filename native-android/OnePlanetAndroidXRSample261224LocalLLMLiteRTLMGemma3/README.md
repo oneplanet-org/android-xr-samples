@@ -21,10 +21,45 @@ YouTube で再生する: https://www.youtube.com/watch?v=HJ4dW-sStzQ
 - リポジトリ: [litert-community/Gemma3-1B-IT](https://huggingface.co/litert-community/Gemma3-1B-IT/tree/main)
 - ファイル: `gemma3-1b-it-int4.litertlm`
 
-アプリを XREAL AURA にインストールした後、ダウンロードフォルダにある `gemma3-1b-it-int4.litertlm` を以下のコマンドで端末へ転送してください。
+アプリを XREAL AURA にインストールした後、保存したモデルのパスを以下の `<path/to/gemma3-1b-it-int4.litertlm>` に置き換えて端末へ転送してください。
 
 #### Windows（PowerShell）
 
-```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" push "$env:USERPROFILE\Downloads\gemma3-1b-it-int4.litertlm" /sdcard/Android/data/com.example.oneplanetandroidxrsample261224localllmlitertlmgemma3/files/model.litertlm
+    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" push "<path/to/gemma3-1b-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261224localllmlitertlmgemma3/files/model.litertlm
 
+#### macOS（ターミナル）
+
+    "$HOME/Library/Android/sdk/platform-tools/adb" push "<path/to/gemma3-1b-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261224localllmlitertlmgemma3/files/model.litertlm
+
+---
+
+## English
+
+Sample project demonstrating how to run a fully offline local LLM (LiteRT-LM × Gemma 3) in an Android XR app for XREAL AURA.
+
+### Technical Article
+
+- [How to Run a Fully Offline Local LLM (LiteRT-LM × Gemma 3) in an Android XR App for XREAL AURA](https://1planet.co.jp/tech-blog/xreal-aura-android-xr-oneplanet-2612-24-2) (Published December 24, 2026)
+
+### Demo Video
+
+[![XREAL AURA Local LLM LiteRT-LM Gemma 3 Demo](https://img.youtube.com/vi/HJ4dW-sStzQ/0.jpg)](https://www.youtube.com/watch?v=HJ4dW-sStzQ)
+
+Watch on YouTube: https://www.youtube.com/watch?v=HJ4dW-sStzQ
+
+### Model Setup
+
+This sample uses the following model (not bundled in the repository):
+
+- Repository: [litert-community/Gemma3-1B-IT](https://huggingface.co/litert-community/Gemma3-1B-IT/tree/main)
+- File: `gemma3-1b-it-int4.litertlm`
+
+After installing the app on XREAL AURA, replace `<path/to/gemma3-1b-it-int4.litertlm>` with the path to your downloaded file and push it to the device:
+
+#### Windows (PowerShell)
+
+    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" push "<path/to/gemma3-1b-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261224localllmlitertlmgemma3/files/model.litertlm
+
+#### macOS (Terminal)
+
+    "$HOME/Library/Android/sdk/platform-tools/adb" push "<path/to/gemma3-1b-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261224localllmlitertlmgemma3/files/model.litertlm

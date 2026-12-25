@@ -18,18 +18,18 @@ YouTube で再生する: https://www.youtube.com/watch?v=S7yfyGkn3zM
 
 本サンプルではローカルLLMとして以下のモデルを使用します（リポジトリには同梱しません）。
 
-- リポジトリ: [google/gemma-3n-E2B-it-litert-lm](https://huggingface.co/google/gemma-3n-E2B-it-litert-lm)
-- ファイル: `gemma-3n-E2B-it-int4.litertlm`
+- リポジトリ: [litert-community/gemma-4-E2B-it-litert-lm](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/main)
+- ファイル: `gemma-4-E2B-it.litertlm`
 
-アプリを XREAL AURA にインストールした後、以下のコマンドでモデルを端末へ転送してください（`<path/to/gemma-3n-E2B-it-int4.litertlm>` は実際のファイルパスに置き換えてください）。
+アプリを XREAL AURA にインストールした後、以下のコマンドでモデルを端末へ転送してください（`<path/to/gemma-4-E2B-it.litertlm>` は実際のファイルパスに置き換えてください）。
 
 #### Windows（PowerShell）
 
-    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" push "<path/to/gemma-3n-E2B-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261225offlineaitranslation/files/gemma-3n-E2B-it-int4.litertlm
+    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" push "<path/to/gemma-3n-E2B-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261225offlineaitranslation/files/model.litertlm
 
 #### macOS（ターミナル）
 
-    "$HOME/Library/Android/sdk/platform-tools\adb" push "<path/to/gemma-3n-E2B-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261225offlineaitranslation/files/gemma-3n-E2B-it-int4.litertlm
+    "$HOME/Library/Android/sdk/platform-tools\adb" push "<path/to/gemma-3n-E2B-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261225offlineaitranslation/files/model.litertlm
 
 ---
 
@@ -51,15 +51,15 @@ Watch on YouTube: https://www.youtube.com/watch?v=S7yfyGkn3zM
 
 This sample uses the following local LLM model (not bundled in the repository):
 
-- Repository: [google/gemma-3n-E2B-it-litert-lm](https://huggingface.co/google/gemma-3n-E2B-it-litert-lm)
-- File: `gemma-3n-E2B-it-int4.litertlm`
+- Repository: [litert-community/gemma-4-E2B-it-litert-lm](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/main)
+- File: `gemma-4-E2B-it.litertlm`
 
-After installing the app on XREAL AURA, push the model to the device using the command for your OS (replace `<path/to/gemma-3n-E2B-it-int4.litertlm>` with the path to your file):
+After installing the app on XREAL AURA, push the model to the device using the command for your OS (replace `<path/to/gemma-4-E2B-it.litertlm>` with the path to your file):
 
 #### Windows (PowerShell)
 
-    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" push "<path/to/gemma-3n-E2B-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261225offlineaitranslation/files/gemma-3n-E2B-it-int4.litertlm
+    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" push "<path/to/gemma-3n-E2B-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261225offlineaitranslation/files/model.litertlm
 
 #### macOS (Terminal)
 
-    "$HOME/Library/Android/sdk/platform-tools/adb" push "<path/to/gemma-3n-E2B-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261225offlineaitranslation/files/gemma-3n-E2B-it-int4.litertlm
+    "$HOME/Library/Android/sdk/platform-tools/adb" push "<path/to/gemma-3n-E2B-it-int4.litertlm>" /sdcard/Android/data/com.example.oneplanetandroidxrsample261225offlineaitranslation/files/model.litertlm
